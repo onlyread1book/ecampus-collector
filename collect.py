@@ -187,8 +187,10 @@ def capture(page, out_dir: Path, net_sink: list, label: str = "") -> dict:
 
     main_html = extracted[0]["html"] if extracted else ""
     (out_dir / "page.html").write_text(main_html, encoding="utf-8")
+    fdir = out_dir / "frames"
+    for old in fdir.glob("frame_*.html"):  # 앞 수집보다 조각이 줄면 옛 파일이 남는다
+        old.unlink()
     if len(extracted) > 1:
-        fdir = out_dir / "frames"
         fdir.mkdir(exist_ok=True)
         for i, d in enumerate(extracted):
             (fdir / f"frame_{i:02d}.html").write_text(d["html"], encoding="utf-8")

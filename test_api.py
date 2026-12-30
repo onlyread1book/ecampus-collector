@@ -146,6 +146,17 @@ class TestCollectApi(unittest.TestCase):
             self.assertNotIn("var z", text)
             self.assertEqual(meta["table_count"], 1)
 
+    def test_capture_html_drops_stale_frames(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            pages = [("http://x/a", "<p>1</p>"), ("http://x/b", "<p>2</p>"), ("http://x/c", "<p>3</p>")]
+            collect_api.capture_html(out, pages)
+            collect_api.capture_html(out, pages[:2])
+            self.assertEqual(sorted(p.name for p in (out / "frames").iterdir()),
+                             ["frame_00.html", "frame_01.html"])
+            collect_api.capture_html(out, pages[:1])
+            self.assertEqual(list((out / "frames").iterdir()), [])
+
 
 class TestNotify(unittest.TestCase):
     def test_html_to_lines_matches_parse_notifications(self):

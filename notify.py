@@ -145,6 +145,7 @@ def diff_seen(data: dict, seen_path) -> dict:
 
 def save_seen(data: dict, seen_path) -> None:
     keep = {"notifications": data["notifications"], "todos": data["todos"]}
+    Path(seen_path).parent.mkdir(parents=True, exist_ok=True)
     Path(seen_path).write_text(json.dumps(keep, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
