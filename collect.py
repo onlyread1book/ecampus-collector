@@ -37,6 +37,7 @@ Konkuk e-campus(ilos) 수집기.
 """
 
 import argparse
+import filecmp
 import json
 import re
 import shutil
@@ -695,7 +696,7 @@ def load_downloaded_index(menu_dir: Path) -> dict:
 # ──────────────────────────────────────────────────────────────────────────
 def _absorb_files(src_dir: Path, dst_dir: Path, actions: list):
     """src 게시물 폴더의 다운로드 파일(files/, submission_files/) 중 dst에 없는 것을
-    옮긴다. 같은 이름·같은 크기면 동일 파일로 보고 버리고, 크기가 다르면 _2 로 보존.
+    옮긴다. 같은 이름·같은 내용이면 버리고, 내용이 다르면 _2 로 보존.
     캡처 산출물(page.html 등)은 dst 쪽이 최신이므로 가져오지 않는다."""
     for sub in ("files", "submission_files"):
         s = src_dir / sub
@@ -706,7 +707,7 @@ def _absorb_files(src_dir: Path, dst_dir: Path, actions: list):
                 continue
             dest = dst_dir / sub / f.name
             if dest.exists():
-                if dest.stat().st_size == f.stat().st_size:
+                if filecmp.cmp(dest, f, shallow=False):
                     continue
                 dest = _unique(dest)
             dest.parent.mkdir(parents=True, exist_ok=True)
