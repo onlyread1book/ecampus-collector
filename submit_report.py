@@ -36,7 +36,7 @@ def _login(page):
     page.fill("#usr_id", uid)
     page.fill("#usr_pwd", pw)
     try:
-        page.check("#s_campus")
+        page.check("#g_campus" if getattr(config, "CAMPUS", "서울") == "글로컬" else "#s_campus")
     except Exception:
         pass
     page.evaluate("() => loginForm()")

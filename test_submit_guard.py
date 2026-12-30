@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -75,6 +76,18 @@ def _docx(path, paras):
         z.writestr("word/document.xml",
                    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
                    f"<w:body>{body}</w:body></w:document>")
+
+
+class LoginCampusTest(unittest.TestCase):
+    def test_checks_configured_campus(self):
+        import submit_report
+        page = mock.MagicMock()
+        with mock.patch("collect.keychain_creds", return_value=("u", "p")), \
+                mock.patch("collect.is_logged_in", return_value=False), \
+                mock.patch("collect.wait_logged_in", return_value=True), \
+                mock.patch("config.CAMPUS", "글로컬"):
+            submit_report._login(page)
+        page.check.assert_called_once_with("#g_campus")
 
 
 if __name__ == "__main__":
