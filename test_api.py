@@ -59,6 +59,10 @@ class TestLogin(unittest.TestCase):
             {"kj": "K1", "title": "데이터베이스"},
             {"kj": "N2", "title": "[학부생5] 폭력예방교육"}])
 
+    def test_parse_courses_unescapes_title(self):
+        html = '<em title="AI&amp;데이터 강의실 들어가기" kj="K1">'
+        self.assertEqual(api.parse_courses(html)[0]["title"], "AI&데이터")
+
 
 class TestSessionDead(unittest.TestCase):
     def test_small_alert_page_is_dead(self):
