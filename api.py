@@ -12,6 +12,7 @@ Playwright 흐름(collect.py)과 달리 쿠키 세션 하나로 .acl 엔드포�
 
 주의: ilos 는 중복 로그인 시 기존 세션을 끊는다(브라우저로 보던 사람이 로그아웃된다).
 """
+import html as htmllib
 import http.cookiejar
 import json
 import re
@@ -62,7 +63,7 @@ def parse_courses(html: str) -> list:
         seen.add(kj)
         t = re.search(r'\btitle="([^"]*)"', tag)
         title = re.sub(r"\s*강의실 들어가기\s*$", "", t.group(1)) if t else ""
-        out.append({"kj": kj, "title": title})
+        out.append({"kj": kj, "title": htmllib.unescape(title)})
     return out
 
 
