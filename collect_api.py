@@ -66,8 +66,10 @@ def capture_html(out_dir: Path, frames: list, label: str = "") -> dict:
     links = [{**ln, "frame": d["url"]} for d in data for ln in d["links"]]
     (out_dir / "links.json").write_text(json.dumps(links, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "page.html").write_text(data[0]["html"] if data else "", encoding="utf-8")
+    fdir = out_dir / "frames"
+    for old in fdir.glob("frame_*.html"):  # 앞 수집보다 조각이 줄면 옛 파일이 남는다
+        old.unlink()
     if len(data) > 1:
-        fdir = out_dir / "frames"
         fdir.mkdir(exist_ok=True)
         for i, d in enumerate(data):
             (fdir / f"frame_{i:02d}.html").write_text(d["html"], encoding="utf-8")

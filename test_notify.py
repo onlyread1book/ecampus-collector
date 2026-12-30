@@ -49,6 +49,12 @@ class DiffSeenTest(unittest.TestCase):
         self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
         self.assertNotIn("new", json.loads(raw))
 
+    def test_save_seen_creates_missing_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "output" / "seen.json"
+            notify.save_seen({"notifications": [], "todos": []}, path)
+            self.assertTrue(path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
